@@ -359,9 +359,19 @@ Pengguna disarankan menggunakan profil fiktif untuk mencoba fitur simulasi dan t
 
 ## 👥 Tim Pengembang
 
-CampusCare dikembangkan sebagai proyek Capstone dalam program **Celerates Data Science & Generative AI Bootcamp**.
+CampusCare dikembangkan oleh **Kelompok 1** sebagai proyek Capstone dalam program **Celerates Data Science & Generative AI Bootcamp**.
 
-Project ini melibatkan kolaborasi beberapa peran, termasuk pengembangan aplikasi dan pengembangan model Machine Learning.
+Berikut merupakan anggota tim pengembang CampusCare:
+
+| No. | Nama Anggota | NIM |
+|---|---|---|
+| 1 | Agia Nariswari Wardhana | 24051214013 |
+| 2 | Maria Elvaretta Cempaka Ayu S. | 24051214033 |
+| 3 | Devan Ra'Afi Firmansyah | 24051214044 |
+| 4 | Muhammad Difaa Ihlasulamal M. | 24051214178 |
+| 5 | Rabban Reksa Restungkara | 24051214078 |
+
+Project ini dikembangkan melalui kolaborasi tim yang mencakup pengembangan aplikasi, pengolahan data, dan pengembangan model Machine Learning.
 
 ---
 
