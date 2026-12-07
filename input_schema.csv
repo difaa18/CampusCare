@@ -1,0 +1,9 @@
+order,feature,source_dtype,train_min,train_max,train_median
+1,Previous qualification (grade),float64,95.0,190.0,133.1
+2,Admission grade,float64,95.0,190.0,126.0
+3,Curricular units 1st sem (credited),int64,0.0,20.0,0.0
+4,Curricular units 1st sem (enrolled),int64,0.0,26.0,6.0
+5,Curricular units 1st sem (evaluations),int64,0.0,45.0,8.0
+6,Curricular units 1st sem (approved),int64,0.0,26.0,5.0
+7,Curricular units 1st sem (grade),float64,0.0,18.875,12.32
+8,Curricular units 1st sem (without evaluations),int64,0.0,12.0,0.0

@@ -325,7 +325,6 @@ html, body, [class*="css"] {
     border-radius: 12px;
     overflow: hidden;
     background: #FFFFFF;
-    width: 100%;
 }
 [data-testid="stDataFrame"] * {
     color: #24364B;
@@ -347,95 +346,6 @@ hr { border-color: #E3EAF3; }
     color: #91A0B3 !important;
     font-size: 10px;
     text-align: center;
-}
-
-
-/* About page */
-.about-card {
-    background: #FFFFFF;
-    border: 1px solid #E3EAF3;
-    border-radius: 16px;
-    padding: 23px;
-    min-height: 190px;
-    height: 100%;
-    box-shadow: 0 5px 16px rgba(24, 59, 102, 0.035);
-}
-.about-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: #EAF1FA;
-    color: #183B66 !important;
-    font-size: 20px;
-    margin-bottom: 17px;
-}
-.about-card-title {
-    color: #183B66 !important;
-    font-size: 15px;
-    font-weight: 800;
-    margin-bottom: 9px;
-}
-.about-card-text {
-    color: #74859B !important;
-    font-size: 12px;
-    line-height: 1.8;
-}
-.tech-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 8px;
-}
-.tech-chip {
-    background: #FFFFFF;
-    border: 1px solid #DCE6F1;
-    border-radius: 10px;
-    color: #294D75 !important;
-    padding: 10px 14px;
-    font-size: 12px;
-    font-weight: 700;
-}
-.about-source {
-    background: #FFFFFF;
-    border: 1px solid #E3EAF3;
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 5px 16px rgba(24, 59, 102, 0.035);
-}
-.about-source-title {
-    color: #183B66 !important;
-    font-size: 16px;
-    font-weight: 800;
-    margin-bottom: 10px;
-}
-.about-source-text {
-    color: #74859B !important;
-    font-size: 12px;
-    line-height: 1.8;
-}
-.about-source a {
-    color: #2E6095 !important;
-    font-weight: 700;
-    text-decoration: underline;
-}
-.limitation-box {
-    background: #FFF8E7;
-    border: 1px solid #F1E2B9;
-    border-left: 4px solid #D9A441;
-    border-radius: 13px;
-    padding: 21px 23px;
-    color: #795D1E !important;
-    font-size: 12px;
-    line-height: 1.9;
-}
-.limitation-title {
-    color: #795D1E !important;
-    font-size: 14px;
-    font-weight: 800;
-    margin-bottom: 7px;
 }
 
 /* Mobile */
@@ -505,17 +415,6 @@ def show_chart(chart):
     st.altair_chart(chart, use_container_width=True, theme=None)
 
 
-def show_table(data, hide_index=False, min_height=120, row_height=38, max_height=520):
-    """Tinggi tabel mengikuti jumlah baris agar tidak menyisakan ruang kosong."""
-    table_height = min(max_height, max(min_height, 62 + len(data) * row_height))
-    st.dataframe(
-        data,
-        use_container_width=True,
-        hide_index=hide_index,
-        height=table_height
-    )
-
-
 def status_distribution_chart(series):
     counts = series.value_counts().rename_axis("Status").reset_index(name="Jumlah")
     chart = (
@@ -542,21 +441,19 @@ def status_distribution_chart(series):
 
 
 def feature_name_map(columns):
-    """Nama fitur ringkas untuk tampilan; nama asli tetap dipakai oleh model."""
+    """Nama kolom dibuat lebih mudah dibaca tanpa mengubah nama fitur model."""
     translations = {
-        "Previous qualification (grade)": "Kualifikasi sebelumnya",
+        "Previous qualification (grade)": "Nilai kualifikasi sebelumnya",
         "Admission grade": "Nilai masuk",
-        "Curricular units 1st sem (credited)": "Unit diakui",
-        "Curricular units 1st sem (enrolled)": "Unit terdaftar",
-        "Curricular units 1st sem (evaluations)": "Jumlah evaluasi",
-        "Curricular units 1st sem (approved)": "Unit lulus",
-        "Curricular units 1st sem (grade)": "Rata-rata nilai",
-        "Curricular units 1st sem (without evaluations)": "Tanpa evaluasi",
+        "Curricular units 1st sem (credited)": "Unit diakui semester 1",
+        "Curricular units 1st sem (enrolled)": "Unit terdaftar semester 1",
+        "Curricular units 1st sem (evaluations)": "Jumlah evaluasi semester 1",
+        "Curricular units 1st sem (approved)": "Unit lulus semester 1",
+        "Curricular units 1st sem (grade)": "Rata-rata nilai semester 1",
+        "Curricular units 1st sem (without evaluations)": "Unit tanpa evaluasi semester 1",
     }
-    return {
-        column: translations.get(column, column.replace("_", " ").title())
-        for column in columns
-    }
+    return {column: translations.get(column, column.replace("_", " ").title())
+            for column in columns}
 
 
 # =========================================================
@@ -745,49 +642,54 @@ elif page == "Eksplorasi data":
         distribution["Persentase"] = distribution["Persentase"].map(
             lambda value: f"{value:.2f}%"
         )
-        distribution = distribution.rename(columns={"Status": "Status Akademik"})
-        show_table(distribution, hide_index=True, min_height=170, row_height=38)
+        st.dataframe(
+            distribution,
+            use_container_width=True,
+            hide_index=True,
+            height=310,
+            column_config={
+                "Status": st.column_config.TextColumn("Status Akademik"),
+                "Jumlah": st.column_config.NumberColumn("Jumlah Mahasiswa", format="%d"),
+                "Persentase": st.column_config.TextColumn("Persentase")
+            }
+        )
 
     st.markdown('<div class="section-heading">Rata-rata Fitur per Status</div>',
                 unsafe_allow_html=True)
-    st.caption(
-        "Perbandingan rata-rata setiap fitur akademik. Baris menunjukkan fitur, "
-        "sedangkan kolom menunjukkan status akhir mahasiswa."
-    )
+    st.caption("Perbandingan nilai rata-rata setiap fitur akademik berdasarkan status akhir mahasiswa.")
 
-    averages = X.assign(Target=y).groupby("Target").mean().round(2).T
-    averages.index = averages.index.map(feature_name_map(averages.index))
-    averages.index.name = "Fitur Akademik"
-    averages.columns.name = "Status Akademik"
-    show_table(averages, min_height=220, row_height=38)
+    averages = X.assign(Target=y).groupby("Target").mean().round(2)
+    averages.index.name = "Status Akademik"
+    averages = averages.rename(columns=feature_name_map(averages.columns))
+
+    st.dataframe(
+        averages,
+        use_container_width=True,
+        height=260
+    )
 
     st.markdown('<div class="section-heading">Ringkasan Statistik</div>',
                 unsafe_allow_html=True)
-    st.caption(
-        "Statistik deskriptif untuk seluruh fitur yang digunakan dalam analisis. "
-        "Nama statistik disingkat agar tabel lebih mudah dibaca."
-    )
+    st.caption("Statistik deskriptif untuk seluruh fitur yang digunakan dalam analisis.")
 
-    statistics = X.describe().round(2).T
-    feature_labels = feature_name_map(statistics.index)
-    statistics.index = statistics.index.map(feature_labels)
-    statistics = statistics.rename(columns={
-        "count": "Jumlah",
-        "mean": "Rata-rata",
-        "std": "Std. deviasi",
-        "min": "Minimum",
-        "25%": "Q1",
-        "50%": "Median",
-        "75%": "Q3",
-        "max": "Maksimum"
-    })
-    statistics.index.name = "Fitur Akademik"
-    show_table(statistics, min_height=360, row_height=38)
+    statistics = X.describe().round(2)
+    statistics.index = [
+        "Jumlah data", "Rata-rata", "Simpangan baku",
+        "Minimum", "Kuartil 1", "Median", "Kuartil 3", "Maksimum"
+    ]
+    statistics.index.name = "Statistik"
+    statistics = statistics.rename(columns=feature_name_map(statistics.columns))
+
+    st.dataframe(
+        statistics,
+        use_container_width=True,
+        height=340
+    )
 
     with st.expander("Lihat beberapa baris dataset"):
         preview = X.head(20).rename(columns=feature_name_map(X.columns))
         st.caption("Menampilkan 20 baris pertama dari data hasil preprocessing.")
-        show_table(preview, min_height=420, row_height=32)
+        st.dataframe(preview, use_container_width=True, height=420)
 
 
 # =========================================================
@@ -833,16 +735,16 @@ elif page == "Evaluasi model":
                 unsafe_allow_html=True)
     st.caption("Perbandingan berdasarkan 5-fold cross-validation pada training set.")
     st.bar_chart(scores.set_index("model")["cv_f1_macro"], color="#5B8FC4")
-    show_table(scores, hide_index=True, min_height=180)
+    st.dataframe(scores, use_container_width=True, hide_index=True)
 
     st.markdown('<div class="section-heading">Confusion Matrix</div>',
                 unsafe_allow_html=True)
     st.caption("Baris = aktual, kolom = prediksi.")
-    show_table(confusion, min_height=180)
+    st.dataframe(confusion, use_container_width=True)
 
     st.markdown('<div class="section-heading">Classification Report</div>',
                 unsafe_allow_html=True)
-    show_table(report, min_height=220)
+    st.dataframe(report, use_container_width=True)
 
     st.markdown('<div class="section-heading">Feature Importance</div>',
                 unsafe_allow_html=True)
@@ -858,91 +760,326 @@ elif page == "Simulasi prediksi":
     page_header(
         "PREDICTION / SIMULATION",
         "Simulasi Prediksi Akademik",
-        "Uji model menggunakan contoh profil akademik fiktif."
+        "Eksplorasi prediksi status akademik menggunakan model Machine Learning."
     )
 
     if not model_is_ready():
-        st.info("Fitur simulasi prediksi akan tersedia setelah proses pengembangan dan integrasi model Machine Learning selesai.")
+        st.info("Model dan metadata evaluasi belum tersedia.")
         st.stop()
 
     try:
-        meta = json.loads((OUT / "metrics.json").read_text())
+        meta = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))
+        model = read_model()
+        input_features = meta["input_features"]
+
+        # Kontrak input harus sama persis dengan FEATURES pada train.py.
+        if list(FEATURES) != input_features:
+            st.error(
+                "Urutan atau nama fitur pada train.py tidak sesuai dengan "
+                "input_features pada metrics.json. Periksa kontrak input ML."
+            )
+            st.stop()
+
+        if len(input_features) != 8:
+            st.error("Kontrak input model harus terdiri dari 8 fitur.")
+            st.stop()
+
+        if not all(feature in meta["feature_ranges"] and feature in meta["feature_medians"]
+                   for feature in input_features):
+            st.error("Metadata rentang atau median fitur tidak lengkap.")
+            st.stop()
+
     except Exception as e:
-        st.error(f"Gagal membaca konfigurasi model: {e}")
+        st.error(f"Gagal memuat konfigurasi model: {e}")
         st.stop()
 
     show_notice()
 
-    st.markdown('<div class="section-heading">Input Profil Akademik</div>',
-                unsafe_allow_html=True)
-    content_card(
-        "Petunjuk Pengisian",
-        "Nilai masuk menggunakan skala 0–200, nilai semester menggunakan skala 0–20. "
-        "Unit kuliah bukan SKS UNESA. Gunakan data fiktif untuk simulasi."
-    )
+    feature_labels = {
+        input_features[0]: "Nilai pendidikan sebelumnya",
+        input_features[1]: "Nilai masuk",
+        input_features[2]: "Unit diakui",
+        input_features[3]: "Unit terdaftar",
+        input_features[4]: "Jumlah evaluasi",
+        input_features[5]: "Unit lulus",
+        input_features[6]: "Rata-rata nilai semester 1",
+        input_features[7]: "Unit tanpa evaluasi"
+    }
 
-    names = [
-        "Nilai pendidikan sebelumnya", "Nilai masuk", "Unit diakui",
-        "Unit terdaftar", "Jumlah evaluasi", "Unit lulus",
-        "Rata-rata nilai semester", "Unit tanpa evaluasi"
-    ]
-    values = {}
+    integer_features = {
+        input_features[2], input_features[3], input_features[4],
+        input_features[5], input_features[7]
+    }
 
-    with st.form("simulation_form"):
-        st.markdown("#### Data Akademik")
-        col1, col2 = st.columns(2)
+    def predict_profile(profile):
+        # Pipeline final menerima 8 fitur asli dan menghitung fitur turunan
+        # serta imputasi secara internal. Jangan menambahkan 5 fitur manual.
+        input_data = pd.DataFrame(
+            [[profile[feature] for feature in input_features]],
+            columns=input_features
+        )
+        prediction = model.predict(input_data)[0]
+        raw_scores = model.predict_proba(input_data)[0]
+        probabilities = {
+            label: float(score)
+            for label, score in zip(model.classes_, raw_scores)
+        }
+        return prediction, probabilities
 
-        for i, (feature, label) in enumerate(zip(FEATURES, names)):
-            lo, hi = meta["feature_ranges"][feature]
-            median = meta["feature_medians"][feature]
-            is_grade = i in [0, 1, 6]
+    def validate_profile(profile):
+        enrolled = profile[input_features[3]]
+        approved = profile[input_features[5]]
+        without_evaluation = profile[input_features[7]]
 
-            with (col1 if i % 2 == 0 else col2):
-                if is_grade:
-                    values[feature] = st.number_input(
-                        label, min_value=float(lo), max_value=float(hi),
-                        value=float(median), step=0.1, format="%.2f"
-                    )
-                else:
-                    values[feature] = st.number_input(
-                        label, min_value=int(lo), max_value=int(hi),
-                        value=int(median), step=1
-                    )
+        if approved > enrolled:
+            return "Jumlah unit lulus tidak boleh melebihi unit terdaftar."
+        if without_evaluation > enrolled:
+            return "Unit tanpa evaluasi tidak boleh melebihi unit terdaftar."
+        return None
 
-        submitted = st.form_submit_button(
-            "Jalankan Simulasi Prediksi",
-            use_container_width=True
+    def show_prediction_result(title, prediction, probabilities):
+        st.markdown(
+            f'<div class="section-heading">{title}</div>',
+            unsafe_allow_html=True
+        )
+        content_card("Kelas Prediksi Model", str(prediction))
+
+        score_table = pd.DataFrame({
+            "Kelas": list(model.classes_),
+            "Skor Probabilitas": [probabilities[label] for label in model.classes_]
+        })
+        st.dataframe(
+            score_table.style.format({"Skor Probabilitas": "{:.2%}"}),
+            use_container_width=True,
+            hide_index=True
+        )
+        st.bar_chart(
+            pd.Series(probabilities, name="Skor model"),
+            color="#5B8FC4"
         )
 
-    if submitted:
-        if (values[FEATURES[5]] > values[FEATURES[3]]
-                or values[FEATURES[7]] > values[FEATURES[3]]):
-            st.error("Unit lulus atau unit tanpa evaluasi tidak boleh melebihi unit terdaftar.")
+    tab_simulasi, tab_whatif = st.tabs([
+        "Simulasi Prediksi",
+        "What-if Analysis"
+    ])
+
+    # -----------------------------------------------------
+    # TAB 1: SIMULASI PREDIKSI
+    # -----------------------------------------------------
+    with tab_simulasi:
+        st.markdown(
+            '<div class="section-heading">Input Profil Akademik</div>',
+            unsafe_allow_html=True
+        )
+        content_card(
+            "Petunjuk Pengisian",
+            "Masukkan profil akademik fiktif sesuai rentang data penelitian. "
+            "Dataset menggunakan satuan unit kuliah, bukan SKS UNESA. "
+            "Pipeline model akan menghitung fitur turunan secara otomatis."
+        )
+
+        baseline_values = {}
+        with st.form("simulation_form"):
+            st.markdown("#### Data Akademik")
+            col1, col2 = st.columns(2)
+
+            for i, feature in enumerate(input_features):
+                label = feature_labels[feature]
+                lo, hi = meta["feature_ranges"][feature]
+                median = meta["feature_medians"][feature]
+                with (col1 if i % 2 == 0 else col2):
+                    if feature in integer_features:
+                        baseline_values[feature] = st.number_input(
+                            label,
+                            min_value=int(lo),
+                            max_value=int(hi),
+                            value=int(median),
+                            step=1,
+                            key=f"baseline_{i}"
+                        )
+                    else:
+                        baseline_values[feature] = st.number_input(
+                            label,
+                            min_value=float(lo),
+                            max_value=float(hi),
+                            value=float(median),
+                            step=0.1,
+                            format="%.2f",
+                            key=f"baseline_{i}"
+                        )
+
+            submitted = st.form_submit_button(
+                "Jalankan Simulasi Prediksi",
+                use_container_width=True
+            )
+
+        if submitted:
+            validation_error = validate_profile(baseline_values)
+            if validation_error:
+                st.error(validation_error)
+            else:
+                try:
+                    prediction, probabilities = predict_profile(baseline_values)
+                    st.session_state["campuscare_baseline"] = baseline_values.copy()
+                    st.session_state.pop("campuscare_whatif_result", None)
+                    st.session_state.pop("whatif_approved_value", None)
+                    st.session_state.pop("whatif_grade_value", None)
+                    st.session_state.pop("whatif_approved_widget", None)
+                    st.session_state.pop("whatif_grade_widget", None)
+                    show_prediction_result("Hasil Simulasi", prediction, probabilities)
+                    st.caption(
+                        "Skor probabilitas adalah keluaran model dan belum tentu "
+                        "terkalibrasi. Hasil bukan kepastian status studi."
+                    )
+                    st.info(
+                        "Hasil ini dapat digunakan sebagai bahan eksplorasi edukatif, "
+                        "bukan dasar keputusan otomatis."
+                    )
+                except Exception as e:
+                    st.error(f"Gagal menjalankan simulasi: {e}")
+
+    # -----------------------------------------------------
+    # TAB 2: WHAT-IF ANALYSIS
+    # -----------------------------------------------------
+    with tab_whatif:
+        st.markdown(
+            '<div class="section-heading">What-if Analysis</div>',
+            unsafe_allow_html=True
+        )
+        st.write(
+            "Bandingkan prediksi profil awal dengan skenario alternatif. "
+            "Sesuai kontrak tim ML, hanya jumlah unit lulus dan nilai semester 1 "
+            "yang dapat diubah; enam input lainnya tetap sama."
+        )
+
+        baseline = st.session_state.get("campuscare_baseline")
+        if baseline is None:
+            st.info(
+                "Jalankan Simulasi Prediksi terlebih dahulu untuk membuat "
+                "profil akademik awal."
+            )
         else:
-            try:
-                model = read_model()
-                input_data = pd.DataFrame([values], columns=FEATURES)
-                prediction = model.predict(input_data)[0]
-                probabilities = model.predict_proba(input_data)[0]
+            approved_feature = input_features[5]
+            grade_feature = input_features[6]
+            enrolled_feature = input_features[3]
 
-                st.markdown('<div class="section-heading">Hasil Simulasi</div>',
-                            unsafe_allow_html=True)
-                content_card("Kelas Prediksi Model", str(prediction))
+            st.markdown("#### Kondisi Profil Awal")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Unit terdaftar", int(baseline[enrolled_feature]))
+            c2.metric("Unit lulus awal", int(baseline[approved_feature]))
+            c3.metric("Nilai semester 1 awal", f"{baseline[grade_feature]:.2f}")
 
-                probability_series = pd.Series(
-                    probabilities, index=model.classes_, name="Skor model"
+            approved_min, approved_max = meta["feature_ranges"][approved_feature]
+            grade_min, grade_max = meta["feature_ranges"][grade_feature]
+            approved_max = min(int(approved_max), int(baseline[enrolled_feature]))
+
+            # Nilai awal widget disimpan berdasarkan profil awal. Bila profil
+            # awal diganti, key di atas dihapus sehingga widget diinisialisasi ulang.
+            if "whatif_approved_value" not in st.session_state:
+                st.session_state["whatif_approved_value"] = int(baseline[approved_feature])
+            if "whatif_grade_value" not in st.session_state:
+                st.session_state["whatif_grade_value"] = float(baseline[grade_feature])
+
+            st.markdown("#### Atur Skenario Alternatif")
+            wc1, wc2 = st.columns(2)
+            with wc1:
+                alternative_approved = st.number_input(
+                    "Jumlah unit lulus alternatif",
+                    min_value=int(approved_min),
+                    max_value=approved_max,
+                    value=min(max(int(st.session_state["whatif_approved_value"]), int(approved_min)), approved_max),
+                    step=1,
+                    key="whatif_approved_widget"
                 )
-                st.markdown("#### Skor Prediksi per Kelas")
-                st.bar_chart(probability_series, color="#5B8FC4")
+            with wc2:
+                alternative_grade = st.number_input(
+                    "Nilai semester 1 alternatif",
+                    min_value=float(grade_min),
+                    max_value=float(grade_max),
+                    value=float(st.session_state["whatif_grade_value"]),
+                    step=0.1,
+                    format="%.2f",
+                    key="whatif_grade_widget"
+                )
 
-                st.caption("Skor probabilitas model belum tentu terkalibrasi. Hasil bukan kepastian status studi.")
+            st.session_state["whatif_approved_value"] = alternative_approved
+            st.session_state["whatif_grade_value"] = alternative_grade
+
+            alternative = baseline.copy()
+            alternative[approved_feature] = alternative_approved
+            alternative[grade_feature] = alternative_grade
+
+            st.caption(
+                "Enam variabel lain tetap menggunakan nilai profil awal. "
+                "Skenario ini tidak melatih ulang model."
+            )
+
+            if st.button("Bandingkan Skenario", use_container_width=True):
+                validation_error = validate_profile(alternative)
+                if validation_error:
+                    st.error(validation_error)
+                else:
+                    try:
+                        original_prediction, original_probabilities = predict_profile(baseline)
+                        alternative_prediction, alternative_probabilities = predict_profile(alternative)
+                        st.session_state["campuscare_whatif_result"] = {
+                            "original_prediction": original_prediction,
+                            "alternative_prediction": alternative_prediction,
+                            "original_probabilities": original_probabilities,
+                            "alternative_probabilities": alternative_probabilities
+                        }
+                    except Exception as e:
+                        st.error(f"Gagal menjalankan What-if Analysis: {e}")
+
+            result = st.session_state.get("campuscare_whatif_result")
+            if result is not None:
+                st.markdown(
+                    '<div class="section-heading">Hasil Perbandingan</div>',
+                    unsafe_allow_html=True
+                )
+                r1, r2 = st.columns(2)
+                with r1:
+                    st.markdown("**Prediksi Profil Awal**")
+                    st.subheader(result["original_prediction"])
+                with r2:
+                    st.markdown("**Prediksi Skenario Alternatif**")
+                    st.subheader(result["alternative_prediction"])
+
+                comparison = pd.DataFrame({
+                    "Kelas": list(model.classes_),
+                    "Profil Awal": [result["original_probabilities"][label] for label in model.classes_],
+                    "Skenario Alternatif": [result["alternative_probabilities"][label] for label in model.classes_]
+                }).set_index("Kelas")
+
+                st.markdown("#### Perbandingan Skor Tiga Kelas")
+                st.dataframe(
+                    comparison.style.format("{:.2%}"),
+                    use_container_width=True
+                )
+                st.bar_chart(comparison, color=["#A0AEC0", "#5B8FC4"])
+
+                dropout_delta = (
+                    result["alternative_probabilities"]["Dropout"]
+                    - result["original_probabilities"]["Dropout"]
+                ) * 100
+
+                st.markdown("#### Perubahan Skor Dropout")
+                st.metric(
+                    "Delta Skor Dropout",
+                    f"{dropout_delta:+.2f} poin persentase",
+                    help="Skor alternatif dikurangi skor profil awal."
+                )
                 st.info(
-                    "Contoh tindak lanjut yang tidak mengikat: diskusi dengan pembimbing, "
-                    "peninjauan kesulitan belajar, dan informasi dukungan akademik. "
-                    "Tidak ada keputusan otomatis."
+                    "What-if Analysis hanya menunjukkan respons model terhadap "
+                    "perubahan input hipotetis. Perbandingan ini bukan bukti "
+                    "hubungan sebab-akibat dan bukan jaminan hasil studi."
                 )
-            except Exception as e:
-                st.error(f"Gagal menjalankan simulasi: {e}")
+
+    st.caption(
+        "CampusCare merupakan prototipe edukasi menggunakan dataset perguruan "
+        "tinggi Portugal. Model belum divalidasi untuk UNESA dan tidak boleh "
+        "digunakan sebagai dasar tunggal keputusan akademik individu."
+    )
 
 
 # =========================================================
@@ -953,7 +1090,7 @@ else:
     page_header(
         "INFORMATION / ABOUT",
         "Tentang CampusCare",
-        "Mengenal tujuan, pendekatan, sumber data, teknologi, dan batasan penggunaan CampusCare."
+        "Informasi mengenai tujuan, sumber data, dan batasan prototipe."
     )
 
     st.markdown("""
@@ -961,121 +1098,51 @@ else:
             <div class="hero-label">ABOUT THE PROJECT</div>
             <h1 class="hero-title">CampusCare Academic Analytics</h1>
             <p class="hero-description">
-                CampusCare merupakan prototipe Educational Data Mining untuk
-                mengeksplorasi pola status akademik mahasiswa berdasarkan data
-                historis. Proyek ini menggabungkan eksplorasi data dan eksperimen
-                machine learning sebagai sarana pendukung pemahaman akademik.
+                Prototipe Educational Data Mining yang dirancang untuk
+                mempelajari pola status akademik mahasiswa melalui pendekatan
+                machine learning.
             </p>
         </div>
     """, unsafe_allow_html=True)
 
-    st.markdown(
-        '<div class="section-heading">Tujuan Proyek</div>',
-        unsafe_allow_html=True
+    st.markdown('<div class="section-heading">Tujuan Proyek</div>',
+                unsafe_allow_html=True)
+    content_card(
+        "Pemantauan Akademik Dini",
+        "Mengeksplorasi pemanfaatan data akademik historis untuk mempelajari pola status studi mahasiswa."
     )
-    st.caption(
-        "CampusCare dikembangkan sebagai prototipe edukasi dengan tiga fokus utama."
+    content_card(
+        "Eksperimen Machine Learning",
+        "Membandingkan algoritma klasifikasi untuk mengetahui performa model dalam memprediksi kategori status akademik."
+    )
+    content_card(
+        "Simulasi Edukasi",
+        "Memberikan gambaran cara kerja model melalui simulasi menggunakan profil akademik fiktif."
     )
 
-    goal1, goal2, goal3 = st.columns(3, gap="medium")
-
-    with goal1:
-        st.markdown("""
-            <div class="about-card">
-                <div class="about-icon">⌕</div>
-                <div class="about-card-title">Eksplorasi Data Akademik</div>
-                <div class="about-card-text">
-                    Mengidentifikasi karakteristik data, distribusi status
-                    mahasiswa, dan pola pada fitur akademik yang tersedia.
-                </div>
-            </div>
-        """, unsafe_allow_html=True)
-
-    with goal2:
-        st.markdown("""
-            <div class="about-card">
-                <div class="about-icon">▦</div>
-                <div class="about-card-title">Eksperimen Machine Learning</div>
-                <div class="about-card-text">
-                    Membandingkan pendekatan klasifikasi untuk mempelajari
-                    kemampuan model dalam mengenali kategori status akademik.
-                </div>
-            </div>
-        """, unsafe_allow_html=True)
-
-    with goal3:
-        st.markdown("""
-            <div class="about-card">
-                <div class="about-icon">↗</div>
-                <div class="about-card-title">Simulasi dan Edukasi</div>
-                <div class="about-card-text">
-                    Menyediakan gambaran penggunaan model melalui simulasi
-                    dengan profil akademik fiktif, bukan data individu nyata.
-                </div>
-            </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown(
-        '<div class="section-heading">Teknologi yang Digunakan</div>',
-        unsafe_allow_html=True
+    st.markdown('<div class="section-heading">Sumber Dataset</div>',
+                unsafe_allow_html=True)
+    content_card(
+        "Predict Students' Dropout and Academic Success",
+        """
+        Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021).
+        UCI Machine Learning Repository.
+        Lisensi Creative Commons Attribution 4.0 (CC BY 4.0).
+        <br><br>
+        <a href="https://doi.org/10.24432/C5MC89" target="_blank">
+            Buka referensi dataset
+        </a>
+        """
     )
-    st.caption(
-        "Komponen utama yang terlihat pada implementasi aplikasi CampusCare."
-    )
-    st.markdown("""
-        <div class="tech-list">
-            <span class="tech-chip">Python</span>
-            <span class="tech-chip">Streamlit</span>
-            <span class="tech-chip">Pandas</span>
-            <span class="tech-chip">Altair</span>
-            <span class="tech-chip">Joblib</span>
-        </div>
-    """, unsafe_allow_html=True)
 
-    st.markdown(
-        '<div class="section-heading">Sumber Dataset</div>',
-        unsafe_allow_html=True
+    st.markdown('<div class="section-heading">Batasan Penggunaan</div>',
+                unsafe_allow_html=True)
+    st.warning(
+        "Dataset berasal dari perguruan tinggi di Portugal dan bukan representasi langsung mahasiswa UNESA. "
+        "Data semester kedua dan atribut demografis tidak digunakan sebagai fitur. Validasi eksternal, "
+        "evaluasi fairness, dan pengujian pengguna diperlukan sebelum pemanfaatan nyata. Prototipe ini "
+        "tidak ditujukan untuk menentukan sanksi, penerimaan, atau keputusan akademik individu."
     )
-    st.markdown("""
-        <div class="about-source">
-            <div class="about-source-title">
-                Predict Students' Dropout and Academic Success
-            </div>
-            <div class="about-source-text">
-                Dataset penelitian yang digunakan dalam proyek ini berasal dari
-                UCI Machine Learning Repository.
-                <br>
-                Referensi: Realinho, V., Vieira Martins, M., Machado, J., &amp;
-                Baptista, L. (2021).
-                <br>
-                Lisensi: Creative Commons Attribution 4.0 International (CC BY 4.0).
-                <br><br>
-                <a href="https://doi.org/10.24432/C5MC89" target="_blank"
-                   rel="noopener noreferrer">Buka referensi dataset ↗</a>
-            </div>
-        </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown(
-        '<div class="section-heading">Batasan Penggunaan</div>',
-        unsafe_allow_html=True
-    )
-    st.markdown("""
-        <div class="limitation-box">
-            <div class="limitation-title">Penting untuk diperhatikan</div>
-            Dataset berasal dari perguruan tinggi di Portugal sehingga tidak
-            merepresentasikan secara langsung kondisi mahasiswa UNESA.
-            Atribut semester kedua dan atribut demografis tidak digunakan
-            sebagai fitur dalam prototipe ini. Hasil eksperimen juga masih
-            memerlukan validasi eksternal, evaluasi fairness, dan pengujian
-            pengguna sebelum dapat dipertimbangkan untuk konteks nyata.
-            <br><br>
-            CampusCare hanya ditujukan untuk eksplorasi dan edukasi. Hasil
-            model tidak boleh dijadikan dasar tunggal untuk memberikan sanksi,
-            menentukan penerimaan, atau mengambil keputusan akademik terhadap
-            mahasiswa secara individu.
-        </div>
-    """, unsafe_allow_html=True)
 
 
 # =========================================================

@@ -1,0 +1,83 @@
+{
+  "best_model": "Random Forest",
+  "selected_candidate": "Random Forest | 13 fitur | balanced | tuned 4",
+  "selected_feature_count": 13,
+  "cv_f1_macro": 0.6374020520991069,
+  "raw_rows": 4424,
+  "clean_rows": 4424,
+  "raw_features": 36,
+  "duplicates_removed": 0,
+  "train_rows": 3539,
+  "test_rows": 885,
+  "test_accuracy": 0.6813559322033899,
+  "test_f1_macro": 0.6378445281652695,
+  "test_balanced_accuracy": 0.6447861925148508,
+  "dropout_recall": 0.6373239436619719,
+  "sklearn_version": "1.6.1",
+  "python_version": "3.13.18",
+  "pandas_version": "2.2.3",
+  "joblib_version": "1.6.0",
+  "feature_ranges": {
+    "Previous qualification (grade)": [
+      95.0,
+      190.0
+    ],
+    "Admission grade": [
+      95.0,
+      190.0
+    ],
+    "Curricular units 1st sem (credited)": [
+      0.0,
+      20.0
+    ],
+    "Curricular units 1st sem (enrolled)": [
+      0.0,
+      26.0
+    ],
+    "Curricular units 1st sem (evaluations)": [
+      0.0,
+      45.0
+    ],
+    "Curricular units 1st sem (approved)": [
+      0.0,
+      26.0
+    ],
+    "Curricular units 1st sem (grade)": [
+      0.0,
+      18.875
+    ],
+    "Curricular units 1st sem (without evaluations)": [
+      0.0,
+      12.0
+    ]
+  },
+  "feature_medians": {
+    "Previous qualification (grade)": 133.1,
+    "Admission grade": 126.0,
+    "Curricular units 1st sem (credited)": 0.0,
+    "Curricular units 1st sem (enrolled)": 6.0,
+    "Curricular units 1st sem (evaluations)": 8.0,
+    "Curricular units 1st sem (approved)": 5.0,
+    "Curricular units 1st sem (grade)": 12.32,
+    "Curricular units 1st sem (without evaluations)": 0.0
+  },
+  "input_features": [
+    "Previous qualification (grade)",
+    "Admission grade",
+    "Curricular units 1st sem (credited)",
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (without evaluations)"
+  ],
+  "derived_features": [
+    "Approval Rate",
+    "Unapproved Units",
+    "Evaluation Rate",
+    "Without Evaluation Rate",
+    "Admission Grade Gap"
+  ],
+  "evaluation_note": "Test set sebelumnya telah digunakan untuk MVP; evaluasi ini bersifat lanjutan eksploratif, bukan validasi independen baru. Tidak digunakan untuk memilih kandidat.",
+  "selection_note": "Maksimum mean Macro F1 CV; tuning dua algoritma teratas dari eksperimen awal dan class weight. Selisih kecil belum membuktikan signifikansi."
+}
