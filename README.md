@@ -509,9 +509,13 @@ dalam program **Celerates Data Science & Generative AI Bootcamp**.
   No.   Nama Anggota                     NIM
   ----- -------------------------------- -------------
   1     Agia Nariswari Wardhana          24051214013
+  
   2     Maria Elvaretta Cempaka Ayu S.   24051214033
+  
   3     Devan Ra'Afi Firmansyah          24051214044
+  
   4     Muhammad Difaa Ihlasulamal M.    24051214178
+  
   5     Rabban Reksa Restungkara         24051214078
 
 Project ini dikembangkan melalui kolaborasi tim yang mencakup
