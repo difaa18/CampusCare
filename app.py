@@ -59,7 +59,24 @@ html, body, [class*="css"] {
     font-family: 'DM Sans', sans-serif;
 }
 [data-testid="stHeader"] { background: transparent !important; }
-[data-testid="stToolbar"] { display: none !important; }
+/* Jangan sembunyikan toolbar Streamlit karena kontrol buka/tutup sidebar
+   berada di area header/toolbar pada beberapa versi Streamlit. */
+[data-testid="stToolbar"] {
+    visibility: visible !important;
+    display: flex !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebarCollapsedControl"] {
+    visibility: visible !important;
+    display: flex !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+[data-testid="stHeader"] button {
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
 #MainMenu, footer { visibility: hidden; }
 
 .block-container {
